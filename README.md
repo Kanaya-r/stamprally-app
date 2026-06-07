@@ -1,69 +1,122 @@
-# React + TypeScript + Vite
+# Stamp Rally App
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+位置情報を使って、指定されたスポットを順番に巡るスタンプラリーアプリです。React / TypeScript / Vite で作成し、Geolocation API で現在地を取得、`geolib` で目的地との距離を判定します。
 
-Currently, two official plugins are available:
+React実装の実績と位置情報を利用したアプリケーションを作成してみたかった。
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Babel](https://babeljs.io/) for Fast Refresh
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/) for Fast Refresh
+## 主な機能
 
-## Expanding the ESLint configuration
+- 現在地の取得と継続監視
+- スポット到達時のスタンプ取得
+- 次に向かうスポットの表示
+- Google Maps へのスポットリンク
+- 取得済みスタンプ数の進捗表示
+- `localStorage` による進捗保存
+- 開発用の進捗リセットボタン
 
-If you are developing a production application, we recommend updating the configuration to enable type-aware lint rules:
+## 技術スタック
 
-```js
-export default tseslint.config([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
+- React 19
+- TypeScript
+- Vite
+- Tailwind CSS
+- Headless UI
+- React Icons
+- geolib
 
-      // Remove tseslint.configs.recommended and replace with this
-      ...tseslint.configs.recommendedTypeChecked,
-      // Alternatively, use this for stricter rules
-      ...tseslint.configs.strictTypeChecked,
-      // Optionally, add this for stylistic rules
-      ...tseslint.configs.stylisticTypeChecked,
+## セットアップ
 
-      // Other configs...
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
+```bash
+npm install
 ```
 
-You can also install [eslint-plugin-react-x](https://github.com/Rel1cx/eslint-react/tree/main/packages/plugins/eslint-plugin-react-x) and [eslint-plugin-react-dom](https://github.com/Rel1cx/eslint-react/tree/main/packages/plugins/eslint-plugin-react-dom) for React-specific lint rules:
+## 開発サーバー
 
-```js
-// eslint.config.js
-import reactX from 'eslint-plugin-react-x'
-import reactDom from 'eslint-plugin-react-dom'
+```bash
+npm run dev
+```
 
-export default tseslint.config([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
-      // Enable lint rules for React
-      reactX.configs['recommended-typescript'],
-      // Enable lint rules for React DOM
-      reactDom.configs.recommended,
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
+Vite の設定では、開発サーバーのポートは `5173` です。
+
+```text
+http://localhost:5173
+```
+
+## ビルド
+
+```bash
+npm run build
+```
+
+TypeScript のビルドチェック後、Vite で本番用ファイルを生成します。
+
+## プレビュー
+
+```bash
+npm run preview
+```
+
+## Lint
+
+```bash
+npm run lint
+```
+
+## スタンプ判定
+
+スタンプは以下の条件を満たしたときに取得できます。
+
+- 現在の目的地が存在する
+- Geolocation API で現在地を取得できている
+- 位置情報の精度が `MAX_ACCURACY_M` 以下
+- 現在地が目的地の `radiusM` 圏内にある
+
+現在の設定では、位置精度の上限は `src/assets/ts/constants.ts` の `MAX_ACCURACY_M = 100` です。
+
+## スポットの編集
+
+スポットは `src/assets/ts/spots.ts` で管理しています。
+
+```ts
+{
+  id: 's1',
+  name: 'ナディア札幌オフィス',
+  location: { lat: 43.05768186928298, lng: 141.34459276014707 },
+  radiusM: 100,
+  description: 'STEP1'
+}
+```
+
+追加・変更する場合は、以下を設定します。
+
+- `id`: 一意なスポットID
+- `name`: 表示名
+- `location.lat`: 緯度
+- `location.lng`: 経度
+- `radiusM`: スタンプ取得できる半径メートル
+- `description`: 任意の説明
+
+## 進捗データ
+
+進捗はブラウザの `localStorage` に保存されます。
+
+- 保存キー: `stamp-progress`
+- 保存内容: 現在のスポット番号、取得済みスポットID、最後に取得した現在地
+
+画面下部の `Reset Progress (DEV)` ボタンを押すと、保存された進捗を削除してページを再読み込みします。
+
+## ディレクトリ構成
+
+```text
+src/
+  App.tsx                      アプリ本体
+  components/                  UIコンポーネント
+  assets/ts/
+    constants.ts               localStorageキー、位置精度上限
+    geo.ts                     距離・半径判定
+    progressStore.ts           進捗管理
+    spots.ts                   スポット定義
+    types.ts                   型定義
+    useGeolocation.ts          Geolocation API連携
+    validators.ts              スポット定義の検証ヘルパー
 ```
